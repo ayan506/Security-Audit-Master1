@@ -62,6 +62,13 @@ function MaintenanceGate({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { data: settings, isLoading } = useGetSettings();
 
+  useEffect(() => {
+    const color = (settings as any)?.themeColor;
+    if (color && typeof color === "string" && color.trim()) {
+      document.documentElement.style.setProperty("--primary", color.trim());
+    }
+  }, [(settings as any)?.themeColor]);
+
   if (isLoading) return null;
 
   const isAdminRoute = location.startsWith("/admin");

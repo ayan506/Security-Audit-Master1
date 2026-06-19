@@ -109,6 +109,8 @@ function toResponse(map: Record<string, string>) {
     autoSendWarnings: map.autoSendWarnings === "true",
     premiumUpgradeContact: map.premiumUpgradeContact,
     faqGeneratorEnabled: map.faqGeneratorEnabled !== "false",
+    themeColor: map.themeColor ?? "",
+    webdevContactNumber: map.webdevContactNumber ?? "",
   };
 }
 

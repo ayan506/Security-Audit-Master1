@@ -242,6 +242,7 @@ export default function Admin() {
                   </span>
                 )}
               </TabsTrigger>
+              <TabsTrigger value="support" className="text-xs px-3"><Inbox className="w-3 h-3 mr-1" />Support</TabsTrigger>
             </TabsList>
           </div>
 
@@ -266,6 +267,7 @@ export default function Admin() {
           <TabsContent value="products-admin"><ProductsAdminTab /></TabsContent>
           <TabsContent value="settings"><SettingsTab /></TabsContent>
           <TabsContent value="notifications"><NotificationsTab onRead={() => setUnreadCount(0)} /></TabsContent>
+          <TabsContent value="support"><SupportTicketsTab /></TabsContent>
         </Tabs>
       </div>
     </div>
@@ -291,6 +293,17 @@ function BusinessesTab() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState<Record<number, boolean>>({});
+  const [expandedHistory, setExpandedHistory] = useState<number | null>(null);
+  const [editHistory, setEditHistory] = useState<Record<number, any[]>>({});
+
+  const loadEditHistory = async (id: number) => {
+    if (expandedHistory === id) { setExpandedHistory(null); return; }
+    try {
+      const res = await fetch(`${BASE}/api/businesses/${id}/edit-history`, { headers });
+      if (res.ok) { const data = await res.json(); setEditHistory(p => ({ ...p, [id]: data })); }
+    } catch {}
+    setExpandedHistory(id);
+  };
 
   const all = businessList?.businesses || [];
   const filtered = all
@@ -422,7 +435,26 @@ function BusinessesTab() {
                       onClick={() => patch(b.id, { status: b.status, isFeatured: !(b as any).isFeatured })}>
                       <Bookmark className="w-3 h-3 mr-1" />{(b as any).isFeatured ? "Unfeature" : "Feature"}
                     </Button>
+                    <Button size="sm" variant="ghost" className="h-7 text-xs px-2.5 text-muted-foreground"
+                      onClick={() => loadEditHistory(b.id)}>
+                      <History className="w-3 h-3 mr-1" />Edit History
+                    </Button>
                   </div>
+                  {expandedHistory === b.id && (
+                    <div className="mt-2 border rounded-lg p-3 bg-slate-50 dark:bg-slate-900/40 text-xs space-y-2">
+                      <p className="font-semibold text-muted-foreground uppercase tracking-wide text-[10px]">Edit History</p>
+                      {(editHistory[b.id] ?? []).length === 0
+                        ? <p className="text-muted-foreground">No edits recorded yet.</p>
+                        : (editHistory[b.id] ?? []).map((h: any) => (
+                          <div key={h.id} className="border-b pb-1.5 last:border-0 last:pb-0">
+                            <span className="text-muted-foreground">{new Date(h.createdAt).toLocaleString("en-IN")}</span>
+                            <span className="mx-1.5 text-muted-foreground">·</span>
+                            <span>{h.editedBy}</span>
+                          </div>
+                        ))
+                      }
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -1597,6 +1629,16 @@ function SettingsTab() {
           <Field label="Contact Email" k="contactEmail" type="email" />
           <Field label="Webdev Contact Number" k="webdevContactNumber" placeholder="+91 XXXXX XXXXX" />
           <div className="sm:col-span-2"><Field label="Address" k="address" /></div>
+          <div>
+            <Label className="text-xs">Theme Color (HSL)</Label>
+            <div className="flex items-center gap-2 mt-1">
+              <Input className="h-8 text-sm flex-1" type="text" value={String(val("themeColor") || "28 90% 55%")} onChange={e => setVal("themeColor", e.target.value)} placeholder="28 90% 55%" />
+              <input type="color" className="w-8 h-8 rounded border cursor-pointer"
+                value={"#" + (String(val("themeColor") || "28 90% 55%").match(/^[0-9a-f]{6}$/i) ? val("themeColor") : "")}
+                onChange={() => {}} title="Preview color" />
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">Enter HSL values like: <code>28 90% 55%</code></p>
+          </div>
         </CardContent>
       </Card>
 
@@ -1833,6 +1875,157 @@ function useAdminToken() {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (adminToken) headers["x-admin-token"] = adminToken;
   return headers;
+}
+
+function SupportTicketsTab() {
+  const { toast } = useToast();
+  const headers = useAdminToken();
+  const [tickets, setTickets] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [notes, setNotes] = useState<Record<number, string>>({});
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${BASE}/api/support-tickets`, { headers });
+      const data = await res.json();
+      setTickets(Array.isArray(data) ? data : []);
+    } catch { toast({ title: "Failed to load tickets", variant: "destructive" }); }
+    finally { setLoading(false); }
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const update = async (id: number, body: object) => {
+    setBusyId(id);
+    try {
+      await fetch(`${BASE}/api/support-tickets/${id}`, {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify(body),
+      });
+      await load();
+      toast({ title: "Updated" });
+    } catch { toast({ title: "Failed to update", variant: "destructive" }); }
+    finally { setBusyId(null); }
+  };
+
+  const deleteTicket = async (id: number) => {
+    if (!confirm("Delete this ticket?")) return;
+    setBusyId(id);
+    try {
+      await fetch(`${BASE}/api/support-tickets/${id}`, { method: "DELETE", headers });
+      setTickets(prev => prev.filter(t => t.id !== id));
+      toast({ title: "Deleted" });
+    } catch { toast({ title: "Failed to delete", variant: "destructive" }); }
+    finally { setBusyId(null); }
+  };
+
+  const filtered = statusFilter === "all" ? tickets : tickets.filter(t => t.status === statusFilter);
+
+  const statusColors: Record<string, string> = {
+    open: "bg-blue-100 text-blue-700",
+    in_progress: "bg-yellow-100 text-yellow-700",
+    resolved: "bg-green-100 text-green-700",
+    closed: "bg-slate-100 text-slate-600",
+  };
+
+  const priorityColors: Record<string, string> = {
+    low: "text-slate-500",
+    normal: "text-blue-500",
+    high: "text-orange-500",
+    urgent: "text-red-600 font-bold",
+  };
+
+  if (loading) return <div className="py-12 text-center text-muted-foreground">Loading support tickets…</div>;
+
+  return (
+    <div className="space-y-4 max-w-4xl">
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">Support Tickets</h2>
+          <p className="text-sm text-muted-foreground">{tickets.length} total • {tickets.filter(t => t.status === "open").length} open</p>
+        </div>
+        <div className="flex gap-1.5 flex-wrap">
+          {["all", "open", "in_progress", "resolved", "closed"].map(s => (
+            <Button key={s} size="sm" variant={statusFilter === s ? "default" : "outline"} className="h-7 text-xs px-2.5 capitalize" onClick={() => setStatusFilter(s)}>
+              {s.replace("_", " ")}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {filtered.length === 0 && (
+        <div className="text-center py-12 text-muted-foreground">
+          <Inbox className="w-10 h-10 mx-auto mb-3 opacity-20" />
+          <p>No support tickets found</p>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        {filtered.map(ticket => (
+          <Card key={ticket.id} className={`border-0 shadow-sm ${ticket.status === "open" ? "border-l-4 border-l-blue-400" : ticket.priority === "urgent" ? "border-l-4 border-l-red-500" : ""}`}>
+            <CardContent className="p-4">
+              <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+                <div className="flex-1 min-w-0 space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-semibold">{ticket.subject}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColors[ticket.status] ?? "bg-muted text-muted-foreground"}`}>{ticket.status.replace("_", " ")}</span>
+                    <span className={`text-xs font-medium ${priorityColors[ticket.priority] ?? "text-muted-foreground"}`}>↑ {ticket.priority}</span>
+                    <span className="text-xs bg-muted text-muted-foreground px-1.5 py-0.5 rounded capitalize">{ticket.category}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+                    <span className="font-medium text-foreground">{ticket.name}</span>
+                    <span>•</span><span>{ticket.email}</span>
+                    {ticket.phone && <><span>•</span><span>{ticket.phone}</span></>}
+                    <span>•</span><span>{new Date(ticket.createdAt).toLocaleDateString("en-IN")}</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{ticket.message}</p>
+                  {ticket.adminNotes && (
+                    <div className="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded text-xs text-amber-800 dark:text-amber-300">
+                      <strong>Admin Note:</strong> {ticket.adminNotes}
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2 shrink-0 min-w-36">
+                  <Input
+                    placeholder="Admin notes..."
+                    className="h-7 text-xs"
+                    value={notes[ticket.id] ?? ticket.adminNotes ?? ""}
+                    onChange={e => setNotes(prev => ({ ...prev, [ticket.id]: e.target.value }))}
+                  />
+                  <Select value={ticket.status} onValueChange={v => update(ticket.id, { status: v, adminNotes: notes[ticket.id] ?? ticket.adminNotes ?? undefined })}>
+                    <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="open">Open</SelectItem>
+                      <SelectItem value="in_progress">In Progress</SelectItem>
+                      <SelectItem value="resolved">Resolved</SelectItem>
+                      <SelectItem value="closed">Closed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select value={ticket.priority} onValueChange={v => update(ticket.id, { priority: v })}>
+                    <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low Priority</SelectItem>
+                      <SelectItem value="normal">Normal</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="urgent">Urgent</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <div className="flex gap-1">
+                    <Button size="sm" className="flex-1 h-7 text-xs" disabled={busyId === ticket.id} onClick={() => update(ticket.id, { adminNotes: notes[ticket.id] ?? ticket.adminNotes ?? undefined })}>Save</Button>
+                    <Button size="sm" variant="ghost" className="h-7 px-2 text-destructive hover:bg-destructive/10" disabled={busyId === ticket.id} onClick={() => deleteTicket(ticket.id)}><Trash2 className="w-3 h-3" /></Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function CarouselTab() {

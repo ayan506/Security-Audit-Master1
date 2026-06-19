@@ -314,3 +314,27 @@ export const adminNotificationsTable = pgTable("admin_notifications", {
   isRead: boolean("is_read").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });
+
+export const supportTicketsTable = pgTable("support_tickets", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  subject: text("subject").notNull(),
+  message: text("message").notNull(),
+  category: text("category").default("general").notNull(),
+  status: text("status").default("open").notNull(),
+  priority: text("priority").default("normal").notNull(),
+  adminNotes: text("admin_notes"),
+  resolvedAt: timestamp("resolved_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const businessEditHistoryTable = pgTable("business_edit_history", {
+  id: serial("id").primaryKey(),
+  businessId: integer("business_id").notNull(),
+  editedBy: text("edited_by").notNull(),
+  changesJson: text("changes_json"),
+  previousStatusJson: text("previous_status_json"),
+  createdAt: timestamp("created_at").defaultNow(),
+});

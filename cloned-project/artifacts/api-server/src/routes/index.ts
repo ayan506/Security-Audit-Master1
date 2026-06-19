@@ -24,6 +24,7 @@ import authRouter from "./auth";
 import warningsRouter from "./warnings";
 import deletionRequestsRouter from "./deletion_requests";
 import notificationsRouter from "./notifications";
+import supportTicketsRouter from "./support_tickets";
 
 const router: IRouter = Router();
 
@@ -52,5 +53,6 @@ router.use(uploadRouter);
 router.use("/admin", authRouter);
 router.use("/deletion-requests", deletionRequestsRouter);
 router.use("/notifications", notificationsRouter);
+router.use("/support-tickets", supportTicketsRouter);
 
 export default router;

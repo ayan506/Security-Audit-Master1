@@ -201,6 +201,7 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.categoryId) { toast({ title: "Please select a category", variant: "destructive" }); return; }
+    if (!form.description || form.description.trim().length < 20) { toast({ title: "Description required", description: "Please enter at least 20 characters describing your business.", variant: "destructive" }); return; }
     try {
       const socialLinks: Record<string, string> = {};
       if (form.facebook) socialLinks.facebook = form.facebook;
@@ -372,7 +373,7 @@ export default function RegisterPage() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div><Label>Email *</Label><Input className="mt-1" type="email" value={accountForm.email} onChange={e => setAccountForm(p => ({ ...p, email: e.target.value }))} required placeholder="yourmail@gmail.com" /></div>
-                  <div><Label>Phone *</Label><Input className="mt-1" value={accountForm.phone} onChange={e => setAccountForm(p => ({ ...p, phone: e.target.value }))} required placeholder="+91 XXXXXXXXXX" /></div>
+                  <div><Label>Phone *</Label><div className="relative mt-1"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground select-none">+91</span><Input className="pl-10" value={accountForm.phone} onChange={e => setAccountForm(p => ({ ...p, phone: e.target.value.replace(/\D/g, "").slice(0, 10) }))} required placeholder="9876543210" inputMode="numeric" maxLength={10} pattern="[0-9]{10}" title="Enter 10-digit mobile number" /></div></div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div><Label>Password *</Label><div className="relative mt-1"><Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" /><Input className="pl-10" type="password" value={accountForm.password} onChange={e => setAccountForm(p => ({ ...p, password: e.target.value }))} required placeholder="Min. 6 characters" autoComplete="new-password" /></div></div>
@@ -409,7 +410,7 @@ export default function RegisterPage() {
                       <SelectContent>{categories?.map(cat => (<SelectItem key={cat.id} value={String(cat.id)}>{cat.name}</SelectItem>))}</SelectContent>
                     </Select>
                   </div>
-                  <div><Label>Description</Label><Textarea className="mt-1" value={form.description} onChange={setField("description")} rows={4} placeholder="Describe your business, services, specialties..." /></div>
+                  <div><Label>Description *</Label><Textarea className="mt-1" value={form.description} onChange={setField("description")} rows={4} placeholder="Describe your business, services, specialties..." required /></div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div><Label>Establishment Year</Label><Input className="mt-1" value={form.establishmentYear} onChange={setField("establishmentYear")} placeholder="e.g. 2005" /></div>
                   </div>
@@ -435,10 +436,7 @@ export default function RegisterPage() {
                 <CardHeader><CardTitle>Contact Details</CardTitle><CardDescription>How customers can reach you</CardDescription></CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div><Label>Primary Phone</Label><Input className="mt-1" value={form.phone} onChange={e => {
-                      const val = e.target.value;
-                      setForm(p => ({ ...p, phone: val, whatsapp: p.whatsapp || val }));
-                    }} placeholder="+91 XXXXXXXXXX" /></div>
+                    <div><Label>Primary Phone</Label><div className="relative mt-1"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground select-none">+91</span><Input className="pl-10" value={form.phone} onChange={e => { const val = e.target.value.replace(/\D/g, "").slice(0, 10); setForm(p => ({ ...p, phone: val, whatsapp: p.whatsapp || val })); }} placeholder="9876543210" inputMode="numeric" maxLength={10} /></div></div>
                   </div>
                   <div>
                     <Label>WhatsApp Number</Label>

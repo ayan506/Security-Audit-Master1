@@ -15,11 +15,10 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useMetaTags } from "@/hooks/use-meta-tags";
 import { BusinessHoursDisplay, getOpenStatus } from "@/components/business/BusinessHoursDisplay";
-import { QRCodeWidget } from "@/components/business/QRCodeWidget";
 import {
   MapPin, Phone, Globe, MessageCircle, Star, ShieldCheck, Crown, Bookmark,
   ChevronRight, ChevronLeft, Clock, Send, Package, ThumbsUp, ChevronDown, ChevronUp,
-  Share2, Navigation, Flag, Edit3, Mail, CalendarDays, Building2, QrCode,
+  Share2, Navigation, Flag, Edit3, Mail, CalendarDays, Building2,
   Facebook, Instagram, Youtube, Twitter, HelpCircle
 } from "lucide-react";
 import { useEffect } from "react";
@@ -81,7 +80,6 @@ export default function BusinessDetail() {
   const submitReview = useSubmitReview();
   const submitEnquiry = useSubmitEnquiry();
   const trackEvent = useTrackEvent();
-  const [showQR, setShowQR] = useState(false);
 
   const reviews = business?.reviews ?? [];
   const products = business?.products ?? [];
@@ -385,9 +383,6 @@ export default function BusinessDetail() {
                 <Button size="sm" variant="outline" className="gap-1.5" onClick={handleShare}>
                   <Share2 className="w-3.5 h-3.5" /> Share
                 </Button>
-                <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setShowQR(!showQR)}>
-                  <QrCode className="w-3.5 h-3.5" /> QR Code
-                </Button>
                 {business.website && (
                   <a href={business.website} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent.mutate({ data: { entityId: business.id, entityType: "business", eventType: "website_click" } })}>
                     <Button size="sm" variant="outline" className="gap-1.5"><Globe className="w-3.5 h-3.5" /> Website</Button>
@@ -395,15 +390,6 @@ export default function BusinessDetail() {
                 )}
               </div>
             </div>
-
-            {/* QR Code panel */}
-            {showQR && (
-              <Card>
-                <CardContent className="p-5 flex justify-center">
-                  <QRCodeWidget businessSlug={slug!} businessName={business.name} size={160} />
-                </CardContent>
-              </Card>
-            )}
 
             {/* About */}
             {business.description && (
@@ -648,21 +634,26 @@ export default function BusinessDetail() {
               </Card>
             )}
 
-            {/* QR Code sidebar */}
-            <Card>
-              <CardContent className="p-5">
-                <h3 className="font-semibold mb-3 text-sm">Share via QR Code</h3>
-                <QRCodeWidget businessSlug={slug!} businessName={business.name} size={120} />
-              </CardContent>
-            </Card>
-
-            {/* Enquiry */}
+            {/* Enquiry — moved to sidebar (Req #10) */}
             <Card>
               <CardHeader><CardTitle className="text-base">Send Enquiry</CardTitle></CardHeader>
               <CardContent>
                 <form onSubmit={handleEnquiry} className="space-y-3">
                   <Input value={enquiryForm.name} onChange={e => setEnquiryForm(p => ({ ...p, name: e.target.value }))} required placeholder="Your Name" />
-                  <Input value={enquiryForm.phone} onChange={e => setEnquiryForm(p => ({ ...p, phone: e.target.value }))} required placeholder="+91 XXXXXXXXXX" />
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground select-none">+91</span>
+                    <Input
+                      className="pl-10"
+                      value={enquiryForm.phone}
+                      onChange={e => setEnquiryForm(p => ({ ...p, phone: e.target.value.replace(/\D/g, "").slice(0, 10) }))}
+                      required
+                      placeholder="9876543210"
+                      inputMode="numeric"
+                      maxLength={10}
+                      pattern="[0-9]{10}"
+                      title="Enter 10-digit mobile number"
+                    />
+                  </div>
                   <Input value={enquiryForm.email} onChange={e => setEnquiryForm(p => ({ ...p, email: e.target.value }))} placeholder="yourmail@gmail.com" type="email" />
                   <Textarea value={enquiryForm.message} onChange={e => setEnquiryForm(p => ({ ...p, message: e.target.value }))} placeholder="Your message..." rows={3} />
                   <Button type="submit" className="w-full" disabled={submitEnquiry.isPending}>

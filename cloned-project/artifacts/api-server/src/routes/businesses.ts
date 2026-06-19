@@ -9,6 +9,7 @@ import {
   analyticsEventsTable,
   siteSettingsTable,
   adminNotificationsTable,
+  businessEditHistoryTable,
 } from "@workspace/db";
 import { eq, and, or, ilike, desc, sql, inArray } from "drizzle-orm";
 import {
@@ -100,6 +101,8 @@ router.get("/", async (req, res) => {
     .orderBy(
       desc(businessesTable.isPremium),
       desc(businessesTable.isVerified),
+      desc(businessesTable.isFeatured),
+      desc(businessesTable.viewCount),
       desc(businessesTable.createdAt)
     )
     .limit(limit ?? 20)
@@ -260,6 +263,14 @@ router.put("/:id", async (req, res) => {
     .returning();
   if (!biz) return res.status(404).json({ error: "Not found" });
 
+  // Save edit history
+  await db.insert(businessEditHistoryTable).values({
+    businessId: biz.id,
+    editedBy: biz.ownerEmail ?? "owner",
+    changesJson: JSON.stringify(body.data),
+    previousStatusJson: JSON.stringify({ status: "approved" }),
+  }).catch(() => {});
+
   // Create admin notification for the edit
   await db.insert(adminNotificationsTable).values({
     type: "listing_edited",
@@ -399,6 +410,21 @@ router.get("/:id/analytics", async (req, res) => {
       createdAt: e.createdAt?.toISOString(),
     })),
   });
+});
+
+router.get("/:id/edit-history", requireAdminAuth, async (req, res) => {
+  const id = parseInt(String(req.params.id));
+  if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
+  const history = await db
+    .select()
+    .from(businessEditHistoryTable)
+    .where(eq(businessEditHistoryTable.businessId, id))
+    .orderBy(desc(businessEditHistoryTable.createdAt))
+    .limit(20);
+  return res.json(history.map(h => ({
+    ...h,
+    createdAt: h.createdAt?.toISOString(),
+  })));
 });
 
 export default router;

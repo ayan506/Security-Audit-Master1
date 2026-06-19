@@ -22,7 +22,7 @@ router.get("/", async (req, res) => {
     if (cats[0]) conditions.push(eq(businessesTable.categoryId, cats[0].id));
   }
   const rows = await db.select().from(businessesTable).where(and(...(conditions as any)))
-    .orderBy(desc(businessesTable.isPremium), desc(businessesTable.isVerified), desc(businessesTable.viewCount))
+    .orderBy(desc(businessesTable.isPremium), desc(businessesTable.isVerified), desc(businessesTable.isFeatured), desc(businessesTable.viewCount))
     .limit(50);
   const cats = await db.select().from(categoriesTable);
   const catMap = new Map(cats.map((c) => [c.id, c.name]));

@@ -167,8 +167,14 @@ export default function Dashboard() {
               <div className="mb-5 p-4 rounded-xl bg-yellow-50 border border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-800 flex items-start gap-3">
                 <Clock className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-yellow-800 dark:text-yellow-300">Listing Pending Approval</p>
-                  <p className="text-sm text-yellow-700 dark:text-yellow-400 mt-0.5">Your listing is under review. This typically takes 24–48 hours.</p>
+                  <p className="font-semibold text-yellow-800 dark:text-yellow-300">
+                    {(myBusiness as any)._hasPendingEdit ? "Edit Pending Re-approval" : "Listing Pending Approval"}
+                  </p>
+                  <p className="text-sm text-yellow-700 dark:text-yellow-400 mt-0.5">
+                    {(myBusiness as any)._hasPendingEdit
+                      ? "Your recent edits are under admin review and will go live once approved."
+                      : "Your listing is under review. This typically takes 24–48 hours."}
+                  </p>
                 </div>
               </div>
             )}
@@ -224,11 +230,19 @@ export default function Dashboard() {
                       <span className="text-xs text-muted-foreground font-mono">HC-{String(myBusiness.id).padStart(6, "0")}</span>
                     </div>
                   </div>
-                  {myBusiness.status === "approved" && !isLocked && (
-                    <Link href={`/business/${myBusiness.slug}`}>
-                      <Button variant="outline" size="sm">View Listing</Button>
+                  <div className="flex gap-2 flex-wrap">
+                    {myBusiness.status === "approved" && !isLocked && (
+                      <Link href={`/business/${myBusiness.slug}`}>
+                        <Button variant="outline" size="sm">View Listing</Button>
+                      </Link>
+                    )}
+                    <Link href={`/register?edit=${myBusiness.id}`}>
+                      <Button variant="ghost" size="sm" className="gap-1.5">
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit Listing
+                      </Button>
                     </Link>
-                  )}
+                  </div>
                 </div>
               </CardContent>
             </Card>

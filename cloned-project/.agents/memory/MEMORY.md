@@ -1,0 +1,3 @@
+- [Owner auth model](owner-auth.md) — owner identity is email-only in localStorage, no session token; backend endpoints use email from request body for owner identity
+- [Deletion approval flow](deletion-flow.md) — deletion_requests + admin_notifications tables handle listing/account deletion approval through admin
+- [Lib build requirement](lib-build.md) — must run `pnpm run typecheck:libs` after any lib change before frontend typecheck or it shows false "missing export" errors

@@ -1,0 +1,451 @@
+MASTER REQUIREMENT SPECIFICATION
+ — BATCH 4: BUSINESS LOGIC, UI, SEARCH, RANKING & ADMIN FIXES
+
+⚠️ IMPORTANT: This is an existing project.
+
+DO NOT redesign, rebuild, restructure, or replace any existing UI, pages, layouts, components, styling, database architecture, routing, authentication system, or business logic unless explicitly instructed.
+
+Your task is only to implement the requested features, fixes, improvements, and enhancements while preserving the current design, user experience, functionality, and project structure.
+
+Requirements:
+
+* Do not change existing UI/UX.
+* Do not modify layouts unless required for a requested feature.
+* Do not remove existing functionality.
+* Do not rename existing routes, APIs, database tables, or components without necessity.
+* Do not introduce breaking changes.
+* Maintain backward compatibility with all existing features.
+* Follow the current coding style and architecture already used in the project.
+* Reuse existing components whenever possible instead of creating new alternatives.
+* Any new feature must integrate seamlessly into the existing system and appear as a natural extension of the current project.
+* Before making major changes, analyze dependencies to ensure nothing else breaks.
+* Preserve SEO settings, analytics integrations, authentication flows, permissions, and existing business workflows.
+
+Focus on enhancement, not redesign.
+
+1. VIEW LISTING FOR PENDING BUSINESSES
+Access Control: While a business listing has a status of Pending, it must be completely inaccessible to public users (returning an Access Denied or 404 error page). Only the verified Business Owner can access the page.
+
+UI Action Text Enforcement: On the Owner Dashboard and the private preview interface, the action text must explicitly be:
+
+Allowed: Preview Listing
+
+Strictly Prohibited: View Listing
+
+2. EDIT LISTING APPROVAL SYSTEM
+Scope: Applies seamlessly to both the Business Owner Dashboard and the Admin Panel edit flows.
+
+Major Fields Trigger: If a business owner modifies any of the following high-priority fields:
+
+Business Name
+
+Category
+
+Address
+
+Phone Number
+
+Workflow Status Transition: Upon saving, the listing status must automatically switch to Pending Edit Approval. The live public-facing data will remain on the old values until admin intervention.
+
+Admin Intervention & Notifications: The admin will immediately receive a dashboard notification. The admin can trigger two actions:
+
+Approve Edit: Merges new values into production live state instantly.
+
+Reject Edit: Discards the edits, reverting to the original approved state.
+
+Audit Trail Logging: Every modification must write a permanent record to an audit schema tracking:
+
+Old Value
+
+New Value
+
+Business ID
+
+Edited By (User ID / Admin ID)
+
+Timestamp
+
+3. PHONE NUMBER VALIDATION ENGINE
+Universal Enforcement: Mandatory frontend and backend validation across all forms, modules, and API endpoints collecting telephone numbers.
+
+Placeholder Configuration: The Indian country code +91 must be hardcoded inside or next to the input UI element. Users must not type it manually.
+
+Auto Placeholder Input Format: +91 XXXXX XXXXX
+
+Validation Protocols:
+
+Strict length restriction of exactly 10 digits (excluding country code).
+
+Pattern compliance to block unrealistic/fake Indian mobile number formats (must follow standard operational series starting with 6, 7, 8, or 9).
+
+Execution Constraints:
+
+Reject Patterns: 11111, 999999999, 0000000000, 1234567890, 90000000
+
+Validate Patterns: Legitimate operational Indian cellular numbers.
+
+4. AUTOMATED PHONE NUMBER REPLICATION
+Single Source of Truth: The phone number used during the initial platform user registration serves as the immutable master baseline data node.
+
+Auto-Population Pipeline: The system must automatically pre-populate this registration phone number into:
+
+Business Listing Registration/Creation Forms
+
+Business Owner Dashboard Profile Configurations
+
+Public Business Details Component
+
+Public Contact Information Blocks
+
+Display Requirement: The primary owner contact number must display clearly within the public listing metadata interface.
+
+5. ADMIN APPROVAL PANEL ACTIONS & BUTTON SEQUENCE
+The Admin Panel interface must dynamically alter button availability and layout ordering based on the contextual status of the listing:
+
+A. For Pending Listings (Show ONLY these buttons):
+Approve
+
+Reject
+
+Edit
+
+Delete
+
+B. For Approved/Live Listings (Show ONLY these buttons):
+Verify
+
+Premium
+
+Featured
+
+Suspend
+
+Custom Badge
+
+Delete
+
+Edit
+
+View Listing
+
+6. CATEGORY BUSINESS RANKING SYSTEM
+Core Optimization: The system calculates a definitive Total Score for each listing based on its internal activity counters.
+
+Rank Allocation Rule: Listings must be assigned ranks sequentially based entirely on their total scores. The listing with the absolute highest total score within a specific category will automatically be crowned Rank #1 for that category. Position ranks decrease progressively as total scores lower.
+
+UI Rank Indicators: Display positions clearly using numerical badges: #1, #2, #3, etc.
+
+Synchronization: Rankings must update automatically in real-time or via optimized automated cron schedules, appearing identically inside:
+
+Admin Panel Master Listing View
+
+Business Owner Personal Dashboard
+
+7. CORE PLATFORM ANALYTICS PIPELINE CORRECTIONS
+All statistical widgets, charts, and tables in the admin and owner spaces must transition away from simulated placeholders to true real-time database aggregations. The following specific analytics modules must be fully operationalized:
+
+Total Visitors: Cumulative application-wide session hits across all global routing points.
+
+Total Views: Aggregated view metrics of all items platform-wide.
+
+Business Views: Cleaned, authenticated unique hits specifically landing on business listing profile pages.
+
+Search Analytics: Logging, tracking, and counting exact string keyword phrases submitted by users.
+
+Searches With Zero Result: Capturing precisely what users seek when the engine returns empty lists.
+
+Fastest Growing Categories: Dynamic computation calculating high-velocity changes in user engagement, traffic, and registration volume within specific category nodes.
+
+Business Owner Dashboard Analytics Tab Fix: Resolve the current UI crash/hang bugs to ensure the tab loads accurately for all listing owners.
+
+Category Ranking Representation: Visually map out the rank position curves for a business inside its respective category over time.
+
+8. EXTENDED TOTAL VISITOR COUNT METRIC
+Scope Extension: The platform visitor counting architecture must capture all global traffic hits rather than restricting telemetry exclusively to specific business listing profiles.
+
+Tracking Inclusions: Implement middleware tracking across all static, dynamic, and administrative routes:
+
+Home Page, Category Directories, Contact Us, About Us, FAQ, Blogs
+
+All Dynamic Custom Pages & System Static Endpoints
+
+Individual Business Profiles
+
+9. ZERO-RESULT SEARCH ANALYTICS TRACKING
+Data Persistence: When a user's search string yields zero database matches, the engine must gracefully log the execution metrics into a dedicated analytical table.
+
+Captured Attributes: Keyword (String), Search Count (Aggregated total), Date/Timestamp.
+
+Admin Dashboard UI Component: Introduce a structured data sub-section inside Admin Analytics titled "Zero Result Searches" displaying these missing market demands in a sortable grid layout.
+
+10. LISTING COMPONENT REMOVALS & STRATEGIC REPOSITIONING
+Selective QR Section Removal: The core standalone QR Share block located at the bottom of the page (after the Details section) must be entirely and permanently removed. This includes removing the dedicated Share via QR Code, Scan to Visit Profile, Download, and Share Profile buttons.
+
+Explicit Exemption Rule: This removal must not impact or strip away any inline social share, call-to-action, or QR triggers embedded directly alongside the primary WhatsApp and Call CTA button bars. Only the lower post-detail block is eliminated.
+
+Repositioning the Send Enquiry Form: The interactive Send Enquiry Form block must be detached from its low-page positioning and migrated vertically to sit directly Above the Details Section on all public listing profiles.
+
+11. MANDATORY DESCRIPTION SUBMISSION COMPLIANCE
+Validation Constraints: The business description field is now strict and mandatory.
+
+Character Parameters: Minimum 1 character (No empty string submissions allowed), Maximum 5000 characters.
+
+Enforcement Layer: Validation must trigger error alerts instantly on the frontend UI and throw structural exception rejections on the backend controller layers.
+
+12. DYNAMIC SYSTEM-WIDE THEME ACCENT COLOR CHANGER
+Administrative Design Switch: Provide an administrative configuration module within the Admin Settings labeled Theme Color.
+
+Acceptable Controller Inputs: HEX Alpha-Numeric Direct Input Field combined with a visual Color Picker Component.
+
+System Execution Behavior: Modifying this color will seamlessly update a global variable (CSS Custom Property / Tailwind Configuration variable), updating all orange accent colors, highlights, buttons, and state themes globally across the entire platform. This must occur natively without altering layout wireframes or modifying structural HTML components.
+
+13. CORE SUPPORT TICKET ROUTING ARCHITECTURE
+Admin Dashboard Workspace: Provision a brand new, functional Support Tab inside the main navigation menu of the Admin Panel.
+
+Automation Workflow: When a public visitor or customer fills and submits the platform's public Contact Us Form, the backend processing script must immediately wrap the form metadata into a formal Support Ticket object.
+
+Database Field Inclusions:
+
+Ticket ID (Unique, auto-generated system serialization string)
+
+Name, Email, Phone, Message
+
+Created Date
+
+Admin Workflow Flags: Admin users must be given interactive operational toggle controls to flip the status of the record between Open and Mark Solved.
+
+14. REMINDERS AND RENEWALS ACCENTED BADGES
+Workflow Feature: If the Admin has provisioned a custom programmatic badge, promotional marker, or operational status flag to a specific Business Owner, that exact badge metadata must automatically manifest inside the admin Renewals and Reminders Tab.
+
+Operational Benefit: This structural linking enables the admin to quickly sort through badge-holders and initiate direct alert dispatch messaging communications straight from the renewal workspace.
+
+15. COMPREHENSIVE HOMEPAGE LAYOUT AND STRUCTURE SPECIFICATION
+The platform homepage structure must follow a strict top-to-bottom layout hierarchy. Carousels must be correctly placed and fully functional according to this precise structural framework:
+
+┌────────────────────────────────────────────────────────────────────────┐
+│ 1. Hero Section                                                        │
+├────────────────────────────────────────────────────────────────────────┤
+│ 2. Main Images Carousel With Explore Categories Grid Overlay           │
+│    - Positioned ABOVE Explore Categories Grid                          │
+│    - Background Styling: Pure White                                    │
+│    - Functional Rules: Auto-Slide Enabled, Infinite Loop Rotation      │
+├────────────────────────────────────────────────────────────────────────┤
+│ 3. Trending Now Business Carousel (Featured Businesses)                │
+│    - Automated Rules: Shuffles items automatically & auto-slides      │
+├────────────────────────────────────────────────────────────────────────┤
+│ 4. Platinum Businesses Carousel (Premium + Verified Tier)              │
+│    - Automated Rules: Shuffles items automatically & auto-slides      │
+├────────────────────────────────────────────────────────────────────────┤
+│ 5. Trusted Businesses Carousel (Verified-Only Tier)                    │
+│    - Automated Rules: Shuffles items automatically & auto-slides      │
+├────────────────────────────────────────────────────────────────────────┤
+│ 6. Master Products Carousel (Premium + Platinum + Featured Tier)       │
+├────────────────────────────────────────────────────────────────────────┤
+│ 7. Top Views Carousel (Listings with highest database view scores)     │
+│    - Automated Rules: Shuffles items automatically & auto-slides      │
+├────────────────────────────────────────────────────────────────────────┤
+│ 8. Free Listing Carousel (Randomized Free Tier Allocations)            │
+│    - Automated Rules: Shuffles items automatically & auto-slides      │
+├────────────────────────────────────────────────────────────────────────┤
+│ 9. Hasanpur Digital Telephone Directory Block                         │
+├────────────────────────────────────────────────────────────────────────┤
+│ 10. Why Choose Us Value Proposition Section                            │
+├────────────────────────────────────────────────────────────────────────┤
+│ 11. Get In Touch Global Form Section                                   │
+└────────────────────────────────────────────────────────────────────────┘
+Dynamic Component Shuffling Rule:
+To prevent static visual fatigue, all home page listing carousels must shuffle their arrays randomly and auto-slide continuously. Furthermore, a global structural layout scheduler will automatically swap the relative positions of these carousels on the home page every 2 days (48 hours), giving fresh exposure to different tiers.
+
+16. STATIC CONTENT & CALL-TO-ACTION BUILD SPECIFICATIONS
+A. Hasanpur Digital Telephone Directory
+Heading Text Element: Hasanpur Digital Telephone Directory
+
+Paragraph Body Copy: Hasanpur Connect brings the entire city's contact directory right to your fingertips. Finding and dialing local services, essential utilities, and businesses in Hasanpur has never been faster or easier.
+
+Interactive Element: A prominent Call-To-Action (CTA) link button routing users directly to the dynamic Government Contacts Page.
+
+B. Why Choose Us?
+Heading Text Element: Why Choose Us?
+
+Core Bullet Matrix Components:
+
+⚡ One-Tap Calling: No copying or pasting. Find the number, tap, and call instantly.
+
+🎯 100% Verified: Every listing—from emergency services to local shops—is verified and up to date.
+
+🔍 Smart & Fast Search: Find local doctors, schools, or businesses in just seconds.
+
+🗺️ Purely Local: Built exclusively to connect the residents and businesses of Hasanpur.
+
+C. Get In Touch Global Interface
+Heading Text Element: Get In Touch
+
+Paragraph Body Copy: Have a question, feedback, or want to list your business on Hasanpur Connect? We are here to help you! Reach out to us, and our team will get back to you as soon as possible.
+
+Global System Phone Integration: Display a dedicated operational support telephone phone number asset that is fully manageable and configurable dynamically via the Admin Settings configuration sub-panel.
+
+Interactive Element: A clean CTA button routing visitors instantly to the core interactive platform Contact Us Page.
+
+17. FOOTER PAGES LINK ROUTING & MANAGEMENT MODIFICATIONS
+Structural Links Repositioning: Within the dynamic footer segment layout, alter the link rendering order. Custom Page links must render sequentially after the core system FAQ and Contact Us dynamic links.
+
+Dynamic Custom Page Enhancement: The page builder engine inside the Admin panel must support a full Cover Image Upload field for every custom dynamic page created, ensuring it renders beautifully as a header banner on the frontend routing target.
+
+18. SYSTEM SEARCH ALGORITHM PRIORITY RULES
+A. Tiered Search Results Indexing Priority
+When executing category searches or direct string keyword search index queries, results must enforce strict tier ordering rules:
+
+Trending Now Listings (Highest priority layout tier)
+
+Platinum Listings (Second tier)
+
+Verified Listings interleaved dynamically with Free Listings using a randomized mixing mechanism.
+
+Example Mixed Order Array: 1 Verified Listing → 2 Free Listings → 1 Verified Listing → 2 Free Listings (Interleaved pattern layout).
+
+Tie-Breaking Rule: When multiple listings belong to the exact same subscription tier group, their relative ranking positioning within that tier block must sort by their computed mathematical Ranking Score.
+
+19. EXPIRY SYSTEM PIPELINE & BADGE MANAGEMENT
+A. Lifecycle Validation Settings
+Default Active Window: Premium and Verified subscription levels default to a strict 30-Day Expiry Timeline.
+
+Administrative Adjustments: Admin operators can bypass default settings via listing overrides, manually adjusting operational expiration periods as required.
+
+Proactive Reminders: The system background scheduler must generate automated renewal notice alerts as expiration dates approach.
+
+B. Custom Badge Architecture Framework
+Configuration Target Metadata: Admin controllers must have complete design capabilities over system badges via these tracking data inputs:
+
+Badge Text String
+
+Badge Color Picker Variable
+
+Start Date Selection
+
+End Date Selection
+
+Automated Expiry Engine: The absolute moment the system clock records a timestamp exceeding the badge's End Date, the data node must drop and strip the badge cleanly from all display layers.
+
+C. Special Featured Status Rule
+High-Velocity Rotation Expiry: Any business assigned the premium Featured status/badge must automatically lose that status and drop its featured visibility tier exactly 3 Days (72 Hours) after assignment, unless manually extended or renewed via an active workflow.
+
+D. Distinct UI Segregation for Verification Status
+The transactional verification states of a listing (Approved, Rejected, Suspended) visible on the Business Owner Dashboard must use a completely separate design token palette, visual container style, and layout component structure. They must never be styled similarly to, or confused with, promotional and marketing badges (Premium, Platinum, Verified, Featured).
+
+20. MULTI-TARGET ANNOUNCEMENT HUB
+Broadcast Dispatch Panel: Provide administrative configuration components to dispatch official notifications, news alerts, or messages.
+
+Granular Target Selection Filters:
+
+All Owners (Global push notifications)
+
+Specific Business Category (Targeted industrial sector broadcasts)
+
+Specific Business ID (Direct administrative message line to a single listing owner)
+
+Telemetry Logs: Store systemic historical archives of all sent updates, ensuring delivery state parameters are fully trackable.
+
+21. IN-APP SUSPENSION REACTIVATION WORKFLOW
+When an active listing has been moved to a Suspended state by an administrator, the affected business owner must be provided a secure reactivation workflow option:
+
+Business Submits Reactivation Request with Justification Reason Text⟶Admin Panel Notification Queue⟶Admin Evaluation: Approve Reactivation / Reject Request
+Log Retention Array: Track and store Business ID, Reason for Reactivation Text, and Submission Date/Time.
+
+22. UNIFIED BUSINESS ID LOOKUP CAPABILITY
+Search Input Optimization: Every single tabular search input container, textual filter field, and lookup utility located within the Admin Panel must natively accept and resolve a direct numerical or alphanumeric Business ID search.
+
+Mandatory Target Controllers: Listings Panel, Products Manager, Reviews Grid, Leads Collection View, Analytics Engine, Notification Dash, Support Ticket Grid.
+
+23. FORGOT PASSWORD SYSTEM OVERHAUL (RESEND INTEGRATION)
+Defect State: The current recovery pipeline is broken; OTP payload delivery configurations fail to dispatch outward communication actions.
+
+Core Fix & Provider: Re-architect and integrate the backend communication layer using the Resend transactional email API infrastructure to ensure zero-drop delivery of verification pins.
+
+Direct Verification Target: Conduct explicit end-to-end integration tests using the testing email target address mayan7296@gmail.com.
+
+Interactive Verification Prompt: The model deployment execution flow must verify success by asking: "Did you receive the OTP? If received, log in to your account."
+
+24. INDIVIDUAL LISTING CATEGORY-MATCHED RECOMMENDATION CAROUSEL
+Contextual Category Matching: At the absolute end of every individual business listing page, implement an automatic recommendation system. It must dynamically pull and showcase other businesses registered within that exact same category.
+
+Functional Component Interface: This recommendation section must render as an active moving carousel.
+
+Dual-Row Matrix Layout: The carousel must explicitly display items distributed across two separate stacked rows (2 Rows) moving simultaneously to pack more discovery options into a clean structural viewport.
+
+Smart Complementary Linking: In addition to strict category matching, the engine evaluates adjacent services:
+
+User inspecting a "Doctor" Listing⟹Include matching recommendations from: Hospital, Pathology, Pharmacy
+
+25. DATA RETENTION & ACCOUNT DELETION RECOVERY RULES
+Approval Protection Gate: When an individual listing owner initiates a structural account or listing deletion request, the deletion must not occur instantly in the database. The deletion transaction is intercepted and routed as a pending request to the Admin Panel Notification Tab.
+
+Conditional Execution Paths:
+
+Admin Approves Request: Executes a complete systemic cascade erase function, purging the database nodes of all matching listing records and identity logs.
+
+Admin Rejects Request: Cancels the deletion transaction, restoring the active state properties of both user profile parameters and live listings to their previous configuration.
+
+Seven-Day Recovery Protocol: For any admin-rejected deletion or temporary holding transaction, provide a specialized 7 Days Restore Option Button within the admin interface. If an administrator clicks this button within the 7-day safety window, the account is recovered. After 7 calendar days pass with no recovery action, the data nodes are permanently deleted.
+
+26. DATA-DRIVEN CATEGORY HEATMAP INTELLIGENCE
+Metric Extraction Matrix: Compile a visual tracking data grid for administrators based on deep operational query counters.
+
+Monitored Performance Inclusions: Total Search Strings Captured, Accumulated Page Views, Submitted Enquiries, Generated Conversion Leads.
+
+State Label Allocations:
+
+Hottest Categories (Highest overall multi-metric volume activity)
+
+Rising Categories (Upward-trending positive velocity growth vectors)
+
+Declining Categories (Steady downward drops in user engagement actions)
+
+27. PRODUCT SUBSCRIPTION ACCESS & MAIN CAROUSEL LOGIC
+A. Image Uploader Component Fix
+Completely eliminate the existing schema crash errors occurring when adding new products. Deploy an optimized, bug-free product media uploader component.
+
+Strict Media Constraint: Enforce a hard ceiling allowance of maximum 2 images per individual product.
+
+B. Access Restrictions (Verified, Featured, and Free Tiers Locked Out)
+Authorized Tiers: Only business profiles holding active Premium or Platinum memberships are systematically cleared to create, post, and display products in the market catalog feeds.
+
+Complete Padlock Intercept: For owners operating on Verified, Featured, or Free tiers, the Products Tab inside their dashboard remains fully visible but is locked down under a strict overlay layer.
+
+Lockout UI Notification: Blur the interface behind a security padlock visual containing the explicit programmatic prompt: "Products tab is locked. Contact us to upgrade to a Premium plan to activate product catalog capabilities."
+
+C. Homepage Master Products Carousel Integration
+All approved products must stream into a high-performance interactive product carousel positioned on the home page.
+
+Homepage Sorting Feed Priority:
+
+Featured Products: Products manually flagged and prioritized directly from the Admin Panel. These must lead the slider feed and be styled with an exclusive, highly visible Trending Now Badge.
+
+Platinum & Premium Products: Products uploaded by active Platinum and Premium plan subscribers follow directly in the carousel rotation.
+
+Listing Page Product Carousel: In addition to the main home slider, a matching dynamic product carousel displaying the owner's specific items must render directly inside their active profile layout.
+
+レッド Redirection Trigger ("Know More"): Every individual product card across the entire site must display a clear Know More button. Clicking this asset routes the visitor instantly to the main public profile webpage link of the parent Business Owner.
+
+28. ABSOLUTE SUSPENSION CASCADE PROTOCOLS
+Product Catalog Deactivation Cascade: The exact millisecond an administrator transitions a business listing profile status into the Suspended category zone, backend structural triggers must fire automatically, switching off all visibility variables across the business's linked product nodes. All products disappear instantly from carousels and index directories.
+
+Dashboard Guard Lockout UI: When a suspended merchant tries to log in to their administrative space, the application route guard must immediately intercept the session request and serve a persistent, full-page locked blocking layout container.
+
+Mandatory Suspension Notice Text: "This listing and profile dashboard access is suspended as it does not follow our terms of laws and community policies."
+
+29. INTELLIGENT SEARCH AUTOCOMPLETE IMPLEMENTATION
+Predictive Matching Engine: The primary search input container must bind to a high-speed autocomplete text script mapping historical search analytics data and active tier categories.
+
+Autocomplete Behavior String Mapping:
+
+User types structural keystrokes: "doct"⟶Instantly offer list suggestions: Doctor, Dental Clinic, Orthopedic Doctor, Eye Doctor
+
+30. CUSTOM PAGES DESIGN ENHANCEMENTS (UI/UX QUALITY TARGETS)
+The interface layouts for the following structural views must be extensively optimized to align with modern aesthetic standards. Use clean card components, balanced white space layouts, and polished modern typography:
+
+Listing Page Layout: Give it more professional look.
+
+Under Construction Page: Make it more modern look.
+
+31. PRODUCTION DEPLOYMENT TESTING VERIFICATION PROTOCOL
+Mandatory Rule: Prior to marking any individual software module or component update as complete, comprehensive end-to-end testing scenarios must execute successfully across the entire staging integration loop. This step ensures that all database updates, interface transitions, status shifts, and logic pathways function flawlessly under true production parameters.
